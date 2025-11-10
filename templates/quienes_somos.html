@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿Quiénes Somos? - Vitri SENA</title>
+<link rel="stylesheet" href="../static/css/quienes_somos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>  
+<body>
+   <!-- Alerta roja de suspensión -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div style="
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #dc2626; /* rojo */
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      z-index: 9999;
+      font-weight: 600;
+      text-align: center;
+      max-width: 90%;
+    ">
+      {% for category, message in messages %}
+        {% if category == 'danger' %}
+          ⚠️ {{ message }}
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+  <div class="header quienes-header">
+    ¿Quiénes Somos? - Vitri SENA
+  </div>
+
+  <div class="container">
+    <h1>Sobre Nosotros</h1>
+    <p>
+      Vitri SENA es una plataforma creada por aprendices del SENA CBC para ofrecer productos elaborados de manera
+      sostenible y con altos estándares de calidad. Nuestro objetivo es apoyar la formación de aprendices en
+      emprendimiento y comercialización, brindando a la comunidad productos frescos y de confianza.
+    </p>
+
+    <h2>Misión</h2>
+    <p>
+      Formar aprendices en competencias técnicas y empresariales a través del desarrollo, producción y comercialización
+      de productos innovadores que impacten de manera positiva a la sociedad.
+    </p>
+
+    <h2>Visión</h2>
+    <p>
+      Ser una plataforma reconocida a nivel regional por su calidad, sostenibilidad y compromiso con el desarrollo
+      económico y social de la comunidad.
+    </p>
+
+    <h2>Nuestro Equipo</h2>
+    <div class="team">
+      <div class="member"><h3>Yuliana Peña</h3></div>
+      <div class="member"><h3>Camila Oviedo</h3></div>
+      <div class="member"><h3>Hilda Anaya</h3></div>
+      <div class="member"><h3>Jordan Mendoza</h3></div>
+      <div class="member"><h3>Erick Contreras</h3></div>
+    </div>
+
+    <div class="btn-container">
+      <a class="btn-back" href="{{ url_for('home') }}">Volver al inicio</a>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vitri SENA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portada.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+ <!-- 🔔 Alerta roja de suspensión con animación -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      {% if category == 'danger' and message.strip() %}
+        <div id="alerta-suspension">
+          ⚠️ {{ message }}
+        </div>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<style>
+  #alerta-suspension {
+    position: fixed;
+    top: 90px; /* un poco más abajo para no tapar el header */
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #dc2626; /* rojo intenso */
+    color: white;
+    padding: 12px 28px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 9999;
+    font-weight: 600;
+    text-align: center;
+    max-width: 90%;
+    opacity: 0;
+    animation: fadeInOut 6s ease forwards;
+  }
+
+  @keyframes fadeInOut {
+    0% { opacity: 0; transform: translate(-50%, -10px); }
+    10%, 90% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -10px); }
+  }
+</style>
+
+
+
+<!-- Encabezado -->
+  <div class="header">
+    <img src="{{ url_for('static', filename='imagen/logo.png') }}" alt="Logo SENA">
+    <div class="title">Vitri SENA</div>
+    <img src="{{ url_for('static', filename='imagen/escudo.png') }}" alt="Escudo de Colombia">
+  </div>
+
+  <!-- Contenedor principal -->
+  <div class="main-container">
+    <div class="nav-container">
+      <a href="{{ url_for('login') }}" class="btn btn-primary">Inicio de sesión</a>
+      <a href="{{ url_for('register') }}" class="btn btn-primary">Registrarse</a>
+      <a href="{{ url_for('quienes_somos') }}" class="btn btn-primary">¿Quiénes somos?</a>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <div class="content">
+    <h1>Bienvenido a Vitri SENA</h1>
+    <p>
+      <strong>
+        <h3>Esta plataforma tiene el objetivo de ofrecer los productos elaborados por los aprendices del SENA CBC.</h3>
+      </strong>
+    </p>
+  </div>
+
+  <!-- 🗺 Mapa antes del pie de página -->
+  <div class="mapa-superior">
+    <a href="https://www.google.com/maps/place/Centro+Biotecnol%C3%B3gico+del+Caribe+-+SENA/@10.5204378,-73.2621854,17z"
+       target="_blank" 
+       title="Cómo llegar al CBC - Ver en Google Maps">
+      <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3926.8668847539777!2d-73.26218542595657!3d10.520437889673832!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e8ab8853c0f05d1%3A0x7d0c77325137c0e8!2sCentro%20Biotecnol%C3%B3gico%20del%20Caribe%20-%20SENA!5e0!3m2!1ses!2sco!4v1234567890123!5m2!1ses!2sco"
+        loading="lazy"
+        allowfullscreen>
+      </iframe>
+    </a>
+    <p><i class="fas fa-map-marker-alt"></i> Centro Biotecnológico del Caribe - SENA CBC</p>
+    <a href="https://www.google.com/maps/dir/?api=1&destination=Centro+Biotecnol%C3%B3gico+del+Caribe+-+SENA" 
+       target="_blank" 
+       class="btn-direcciones">
+      🧭 Cómo llegar
+    </a>
+  </div>
+
+  <!-- Pie de página -->
+  <div class="footer">
+    <div class="footer-links">
+      <a href="{{ url_for('terminos_privacidad', origen='portada') }}" class="boton">Términos y Privacidad</a>
+    </div>
+    <div class="footer-contact">
+      <p>📧 VitriSena@gmail.com</p>
+      <p>📞 +57 301 234 5678/p>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 S.E.N.A S.A.S. Todos los derechos reservados.</p>
+    </div>
+  </div>
+
+  <script>
+  // Hace que la alerta desaparezca después de 6 segundos
+  setTimeout(() => {
+    const alerta = document.getElementById('alerta-suspension');
+    if (alerta) {
+      alerta.style.transition = 'opacity 0.5s ease';
+      alerta.style.opacity = '0';
+      setTimeout(() => alerta.remove(), 500);
+    }
+  }, 6000); // 6 segundos
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmación de Compra | Granja CBC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/confirmacion.css') }}">
+    
+</head>
+<body onload="mostrarAlerta()">
+
+    <div class="confirmacion-container">
+        <h1>¡Compra realizada con éxito! ✅</h1>
+        <p>Gracias por tu compra, <strong>{{ nombre }}</strong>.</p>
+        <p>Hemos enviado los detalles a tu correo: <strong>{{ correo }}</strong></p>
+        <p>Nos comunicaremos contigo al teléfono: <strong>{{ telefono }}</strong></p>
+
+        <div class="detalle">
+            <p><span>Número de pedido:</span> {{ numero_pedido }}</p>
+        </div>
+
+        <p class="total">Total pagado: ${{ "{:,.0f}".format(total) }}</p>
+
+        <div class="mapa-container">
+            <h3>📍Muchas gracias por confiar en nuestros productos. Retira tu pedido en la Granja CBC</h3>
+            <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3926.8668847539777!2d-73.26218542595657!3d10.520437889673832!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e8ab8853c0f05d1%3A0x7d0c77325137c0e8!2sCentro%20Biotecnol%C3%B3gico%20del%20Caribe%20-%20SENA!5e0!3m2!1ses!2sco!4v1234567890123!5m2!1ses!2sco"
+        loading="lazy"
+        allowfullscreen>
+      </iframe>
+    </a>
+    <p><i class="fas fa-map-marker-alt"></i> Centro Biotecnológico del Caribe - SENA CBC</p>
+    <a href="https://www.google.com/maps/dir/?api=1&destination=Centro+Biotecnol%C3%B3gico+del+Caribe+-+SENA" 
+       target="_blank" 
+       class="btn-direcciones">
+      🧭 Cómo llegar
+    </a>
+  </div>
+
+        <a href="{{ url_for('pagina_principal') }}" class="btn-volver">Volver a la tienda</a>
+    </div>
+
+    <script>
+        function mostrarAlerta() {
+            alert("📦 Muchas gracias por su compra por favor Retirar pedido en la Granja CBC - Kilómetro 7, Salida La Paz");
+        }
+    </script>
+
+</body>
+</html>

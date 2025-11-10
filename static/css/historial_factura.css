@@ -1,0 +1,160 @@
+/* Reset básico */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Paleta pastel */
+:root {
+    --primary-color: #ddd235;       /* Amarillo pastel */
+    --secondary-color: #86e486;     /* Beige pastel */
+    --accent-color: #080a0a;        /* Verde menta */
+    --background-light: #ddd235;
+    --text-dark: #000000;
+    --font-body: 'Poppins', sans-serif;
+    --shadow-light: 0 6px 15px rgba(221, 184, 184, 0.651);
+    --table-border: #ccc;
+}
+
+/* Fondo */
+body {
+    font-family: var(--font-body);
+    background: url("/static/imagen/fondo.png") no-repeat center center fixed;
+    background-size: cover;
+    color: var(--text-dark);
+    min-height: 100vh;
+    padding: 40px;
+}
+
+/* Título */
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2.2rem;
+}
+
+/* Tabla */
+table {
+    width: 90%;
+    margin: 0 auto;
+    border-collapse: collapse;
+    background-color: rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-light);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid var(--table-border);
+}
+
+thead {
+    background-color: var(--primary-color);
+    color: var(--text-dark);
+}
+
+tbody tr:hover {
+    background-color: var(--secondary-color);
+}
+
+/* Enlaces */
+a {
+    color: var(--accent-color);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Mensaje vacío */
+p {
+    text-align: center;
+    font-size: 1.1rem;
+    margin-top: 30px;
+}
+
+/* Volver a tienda */
+a[href*="pagina_principal"] {
+    display: block;
+    text-align: center;
+    margin-top: 40px;
+    font-size: 1.2rem;
+    
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2.9rem;
+    color: white;
+    -webkit-text-stroke: 1px black; /* contorno negro */
+}
+/* Enlaces dentro de la tabla (Ver Factura) */
+table a {
+    display: inline-block;
+    background-color: #188103; /* rojo */
+    color: white;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+table a:hover {
+    background-color: #e04e4e;
+    transform: scale(1.05);
+}
+
+/* Enlace "Volver a la tienda" */
+a[href*="pagina_principal"] {
+    display: block;
+    text-align: center;
+    margin-top: 40px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #000;
+    text-decoration: none;
+    transition: color 0.3s ease;
+    text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8);
+}
+
+a[href*="pagina_principal"]:hover {
+    color: var(--accent-color);
+    text-decoration: underline;
+}
+
+
+/* Botón "Volver a la tienda" — fijo debajo del contenido y clickeable */
+.volver-tienda {
+    display: block;
+    width: fit-content;
+    margin: 60px auto 0 auto; /* centrado y con espacio */
+    padding: 12px 28px;
+    background: #fff8a8; /* fondo pastel */
+    border-radius: 10px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #000;
+    text-decoration: none;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    cursor: pointer;
+
+    position: relative; /* importante */
+    z-index: 10;        /* para estar por encima de la tabla */
+    pointer-events: auto;
+}
+
+.volver-tienda:hover {
+    background: #0c7e11;
+    transform: scale(1.05);
+}

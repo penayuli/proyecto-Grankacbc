@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/factura.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Factura - Pedido {{ numero_pedido }}</h1>
+
+        <p><strong>Cliente:</strong> {{ nombre }}</p>
+        <p><strong>Correo:</strong> {{ correo }}</p>
+        <p><strong>Fecha de entrega:</strong> {{ fecha_entrega }}</p>
+
+
+        <table border="1" cellpadding="8" cellspacing="0" width="100%">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in carrito %}
+                <tr>
+                    <td>{{ item.nombre }}</td>
+                    <td>{{ item.cantidad }}</td>
+                    <td>${{ "{:,.0f}".format(item.precio_unidad) }}</td>
+                    <td>${{ "{:,.0f}".format(item.precio_unidad * item.cantidad) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+
+        <!-- 🔹 Totales -->
+        <div class="totales">
+            <p><strong>Subtotal:</strong> ${{ "{:,.0f}".format(subtotal) }}</p>
+            <p><strong>Impuesto (IVA 19%):</strong> ${{ "{:,.0f}".format(impuesto) }}</p>
+            <p><strong>Total a Pagar:</strong> ${{ "{:,.0f}".format(total) }}</p>
+        </div>
+
+        <br>
+
+        <!-- 🔹 Mapa -->
+        <p>
+            <a href="https://www.google.com/maps/search/?api=1&query=10.4073199,-73.2398200"
+               target="_blank" class="btn-mapa">
+                📍 Ver CBC Vía La Paz en Google Maps
+            </a>
+        </p>
+
+        <!-- 🔹 QR opcional -->
+        {% if qr %}
+        <div class="qr-section">
+            <img src="data:image/png;base64,{{ qr }}" alt="QR Pedido" width="120">
+            <p><small>Escanea para validar tu pedido</small></p>
+        </div>
+        {% endif %}
+
+        <br>
+
+        <!-- 🔹 Botón de volver -->
+        {% if from_administrador %}
+            <a href="{{ url_for('administrador') }}" class="btn-volver">
+                ⬅ Volver al panel del administrador
+            </a>
+        {% else %}
+            <a href="{{ url_for('pagina_principal') }}" class="btn-volver">
+                ⬅ Volver a la página principal
+            </a>
+        {% endif %}
+    </div>
+</body>
+</html>

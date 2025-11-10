@@ -1,0 +1,78 @@
+ /* Fondo general */
+        body {
+            font-family: Arial, sans-serif;
+            background: url("/static/imagen/fondo.png") no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Contenedor principal */
+        .confirmacion-container {
+            max-width: 600px;
+            margin: 80px auto;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            color: #2E7D32;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .detalle {
+            margin: 20px 0;
+            padding: 10px;
+            background: #F1F8E9;
+            border-radius: 10px;
+        }
+
+        .detalle span {
+            font-weight: bold;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1B5E20;
+            margin-top: 15px;
+        }
+
+        .btn-volver {
+            display: inline-block;
+            background-color: #2E7D32;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 25px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-volver:hover {
+            background-color: #1B5E20;
+        }
+
+        /* Mapa */
+        .mapa-container {
+            margin-top: 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        iframe {
+            width: 100%;
+            height: 300px;
+            border: 0;
+        }

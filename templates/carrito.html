@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/carrito.css') }}" />
+  <script defer src="{{ url_for('static', filename='javascript/app.js') }}"></script>
+  <link
+  <title>🛒 Carrito de Compras - VitriSena</title>
+</head>
+<body>
+  
+  <div class="carrito-container">
+    <header class="carrito-header">
+      <h1>🛒 Tu Carrito de Compras</h1>
+    </header>
+
+    {% if carrito and carrito|length > 0 %}
+    
+    <div class="carrito-content">
+      <!-- Tabla de productos -->
+      <div class="carrito-items">
+        <table class="carrito-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Precio Unitario</th>
+              <th>Cantidad</th>
+              <th>Subtotal</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in carrito %}
+            <tr class="carrito-item" data-id="{{ item.id }}">
+              <td class="producto-nombre">
+                <strong>{{ item.nombre }}</strong>
+              </td>
+              
+              <td class="precio-unitario">
+                ${{ "{:,.0f}".format(item.precio_unidad) }}
+              </td>
+              
+              <td class="cantidad-controls">
+                <div class="cantidad-wrapper">
+                  <button class="btn-cantidad btn-menos" 
+                          data-id="{{ item.id }}" 
+                          data-action="decrease"
+                          {% if item.cantidad <= 1 %}disabled{% endif %}>
+                    −
+                  </button>
+                  
+                  <span class="cantidad-display">{{ item.cantidad }}</span>
+                  
+                  <button class="btn-cantidad btn-mas" 
+                          data-id="{{ item.id }}" 
+                          data-action="increase"
+                          data-stock="{{ item.stock }}"
+                          {% if item.cantidad >= item.stock %}disabled{% endif %}>
+                    +
+                  </button>
+                </div>
+                <small class="stock-info">Stock: {{ item.stock }}</small>
+              </td>
+              
+              <td class="subtotal">
+                <strong>${{ "{:,.0f}".format(item.precio_unidad * item.cantidad) }}</strong>
+              </td>
+              
+              <td class="acciones">
+                <button class="btn-eliminar" 
+                        data-id="{{ item.id }}" 
+                        data-nombre="{{ item.nombre }}"
+                        title="Eliminar producto">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Resumen del pedido -->
+      <div class="carrito-resumen">
+        <div class="resumen-card">
+          <h3>📋 Resumen del Pedido</h3>
+          
+          <div class="resumen-detalle">
+            <div class="resumen-linea">
+              <span>Subtotal:</span>
+              <span id="subtotal">${{ "{:,.0f}".format(subtotal) }}</span>
+            </div>
+
+            <div class="resumen-linea">
+              <span>Impuesto (19%):</span>
+              <span id="impuesto">${{ "{:,.0f}".format(impuesto) }}</span>
+          
+
+            <div class="resumen-linea">
+              <span>Productos:</span>
+              <span id="total-productos">{{ carrito|length }} item(s)</span>
+            </div>
+            
+            <hr>
+            
+            <div class="resumen-linea total">
+              <span>Total:</span>
+              <span id="total">${{ "{:,.0f}".format(total_venta) }}</span>
+            </div>
+          </div>
+
+          <button class="btn-facturar" id="btnFacturar">
+            ✅ Proceder al Pago
+          </button>
+          
+          <button class="btn-vaciar-carrito" id="btnVaciarCarrito">
+            🗑️ Vaciar Carrito
+          </button>
+
+          <a href="{{ url_for('home') }}" class="btn-volver-compras">← Seguir Comprando</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulario de facturación (oculto inicialmente) -->
+    <div id="formFacturar" class="form-facturar-container" style="display: none;">
+      <div class="form-facturar-content">
+        <h2>📦 Confirmar Pedido</h2>
+        
+        <form action="{{ url_for('finalizar_compra') }}" method="POST" class="factura-form">
+          <div class="form-group">
+            <label for="nombre_completo">👤 Nombre Completo:</label>
+            <input type="text" 
+                   id="nombre_completo" 
+                   name="nombre_completo" 
+                   placeholder="Juan Pérez" 
+                   required>
+          </div>
+
+          <div class="form-group">
+            <label for="telefono">📞 Teléfono de contacto:</label>
+            <input type="tel" 
+                   id="telefono" 
+                   name="telefono" 
+                   placeholder="Ej: 3001234567" 
+                   pattern="[0-9]{10}"
+                   required>
+          </div>
+
+          <div class="form-group">
+            <label for="observaciones">📝 Notas adicionales (opcional):</label>
+            <textarea id="observaciones" 
+                      name="observaciones" 
+                      placeholder="Indique aquí cualquier instrucción especial para su pedido..." 
+                      rows="2"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-enviar">✅ Confirmar Pedido</button>
+            <button type="button" class="btn-cancelar" id="btnCancelarForm">❌ Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- Carrito vacío -->
+    <div class="carrito-vacio">
+      <div class="vacio-icon">🛒</div>
+      <h2>Tu carrito está vacío</h2>
+      <p>¡Agrega productos frescos del campo a tu canasta!</p>
+      <a href="{{ url_for('home') }}" class="btn-volver-compras">
+        🌾 VOLVER A PRODUCTOS
+        
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</body>
+</html>

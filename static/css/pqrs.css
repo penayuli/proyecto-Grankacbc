@@ -1,0 +1,103 @@
+/* ==================================== */
+/* ===== Estilos Globales y Variables (DEBEN ESTAR EN UN ARCHIVO BASE CSS) ===== */
+/* Nota: Si estas variables están en tu CSS principal, no las repitas aquí */
+/* Suponiendo que las variables ya están cargadas en otra parte: */
+:root {
+    --primary-color: #ddd235;        /* Amarillo pastel */
+    --secondary-color: #fbdfbb;      /* Beige pastel */
+    --accent-color: #24b6af;         /* Verde menta */
+    --background-light: #FFEBEE;     /* Fondo claro */
+    --text-dark: #37474F;            /* Gris oscuro */
+    --shadow-light: 0 4px 8px rgba(0,0,0,0.1);
+    --shadow-hover: 0 8px 16px rgba(0,0,0,0.15);
+}
+
+
+/* ==================================== */
+/* ===== ESTILOS DEL CONTENEDOR (CARD) ===== */
+/* ==================================== */
+
+/* Estilo para la tarjeta principal del PQRS */
+.pqrs-card-custom {
+    border: 1px solid var(--secondary-color) !important;
+    border-radius: 15px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05); /* Sombra más pronunciada */
+    background-color: #fff;
+    transition: transform 0.3s ease;
+}
+
+/* Encabezado del formulario (reemplaza bg-dark de Bootstrap) */
+.pqrs-header-custom {
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%) !important;
+    color: var(--text-dark) !important;
+    border-top-left-radius: 14px !important;
+    border-top-right-radius: 14px !important;
+    padding: 1.5rem;
+}
+
+.pqrs-header-custom h2 {
+    font-weight: 700;
+}
+
+.pqrs-header-custom p {
+    opacity: 0.9;
+}
+
+/* Pie de página de la tarjeta */
+.pqrs-footer-custom {
+    background-color: var(--background-light) !important;
+    border-bottom-left-radius: 14px !important;
+    border-bottom-right-radius: 14px !important;
+    font-size: 0.9rem;
+    color: var(--text-dark) !important;
+}
+
+/* ==================================== */
+/* ===== ESTILOS DE FORMULARIO (BOOTSTRAP OVERRIDES) ===== */
+/* ==================================== */
+
+/* Inputs y Selects: Ajustando el look and feel pastel */
+/* Aumentamos la especificidad usando el atributo type para ser más contundentes */
+input[type="text"].form-control,
+input[type="email"].form-control,
+input[type="tel"].form-control,
+textarea.form-control,
+.form-select {
+    /* Fondo claro */
+    background-color: var(--background-light) !important; 
+    /* Borde suave */
+    border: 1px solid var(--secondary-color) !important;
+    border-radius: 8px !important; /* Aseguramos bordes redondeados */
+    /* Color de foco acentuado */
+    box-shadow: none !important; /* Quitamos el box-shadow por defecto de Bootstrap */
+    transition: all 0.2s ease-in-out;
+}
+
+/* Foco: Borde más oscuro/pastel */
+input[type="text"].form-control:focus,
+input[type="email"].form-control:focus,
+input[type="tel"].form-control:focus,
+textarea.form-control:focus,
+.form-select:focus {
+    border-color: var(--accent-color) !important; 
+    outline: 0 !important;
+    box-shadow: 0 0 0 0.25rem rgba(36, 182, 175, 0.25) !important; /* Aplicamos nuestro propio foco */
+}
+
+/* Botón de Envío: Usando tu color acento */
+.pqrs-btn-submit {
+    /* Sobrescribe la clase .btn-success de Bootstrap */
+    background-color: var(--accent-color) !important; 
+    border-color: var(--accent-color) !important;
+    color: var(--text-dark) !important;
+    font-weight: 600 !important;
+    padding: 0.8rem 1.5rem !important;
+    transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pqrs-btn-submit:hover {
+    background-color: #A7D487 !important; /* Un verde más suave al pasar el mouse */
+    border-color: #A7D487 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}

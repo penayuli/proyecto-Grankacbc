@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Restablecer Contraseña</title>
+    <link rel="stylesheet" href="../static/css/restablecer_contraseña.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <script defer src="../static/javascript/app.js"></script>
+</head>
+<body>
+    <div class="recover-container">
+        <h2>Restablecer Contraseña</h2>
+
+        <!-- Mensajes flash -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-message {{ 'success-message' if 'exito' in messages[0]|lower else 'error-message' }}">
+                    {{ messages[0] }}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Formulario -->
+        <form method="POST">
+            <!-- Nueva contraseña -->
+            <div class="form-group password-group">
+                <i class="fas fa-lock icon"></i>
+                <input
+                    type="password"
+                    name="nueva_contrasena"
+                    id="nueva_contrasena"
+                    placeholder="Introduce tu nueva contraseña"
+                    required
+                />
+                <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+            </div>
+
+            <!-- Confirmar contraseña -->
+            <div class="form-group password-group">
+                <i class="fas fa-lock icon"></i>
+                <input
+                    type="password"
+                    name="confirmar_contrasena"
+                    id="confirmar_contrasena"
+                    placeholder="Confirma tu nueva contraseña"
+                    required
+                />
+                <i class="fas fa-eye toggle-password" id="toggleConfirmPassword"></i>
+            </div>
+
+            <button type="submit" class="btn">Restablecer Contraseña</button>
+        </form>
+
+        <div class="recover-links">
+            <a href="{{ url_for('login') }}">Volver al inicio de sesión</a>
+        </div>
+    </div>
+</body>
+</html>

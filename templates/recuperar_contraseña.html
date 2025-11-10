@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Contraseña</title>
+    <link rel="stylesheet" href="../static/css/recuperar_contraseña.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Recuperar Contraseña</h1>
+
+        {% with messages = get_flashed_messages(category_filter=['success', 'error']) %}
+            {% if messages %}
+                <div class="flash-message">
+                    {{ messages[0] }}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form id="recuperar-form" action="{{ url_for('recuperar_contraseña') }}" method="POST">
+            <label for="email">Ingresa tu correo electrónico:</label>
+            <div class="form-group">
+                <i class="fas fa-envelope icon"></i>
+                <input type="email" name="correo" id="correo" placeholder="Correo electrónico" required>
+            </div>
+            <button type="submit">Enviar</button>
+        </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Verificamos si hay un mensaje flash de éxito
+    const flashMessage = document.querySelector(".flash-message");
+    const form = document.getElementById("recuperar-form");
+
+    if (flashMessage && flashMessage.textContent.includes("enviado")) {
+        // Ocultamos el formulario
+        form.style.display = "none";
+    }
+});
+</script>
+
+</body>
+</html>

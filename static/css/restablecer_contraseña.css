@@ -1,0 +1,132 @@
+/* Fondo general */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: url("../imagen/fondo.png") no-repeat center center fixed;
+  background-size: cover;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* Contenedor del formulario */
+.recover-container {
+    background: linear-gradient(90deg, #afa51a, #c4b387);
+    padding: 40px 50px;
+    border-radius: 15px;
+    box-shadow: 0 15px 25px rgba(0, 255, 0, 0.3);
+    width: 350px;
+    position: relative;
+    animation: float 3s ease-in-out infinite;
+}
+
+/* Animación de "flotar" */
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+}
+
+/* Título */
+.recover-container h2 {
+    color: #10110f;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* Grupos de formulario */
+.form-group {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+/* Iconos dentro de inputs */
+.form-group .icon {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    color: #A4DE02;
+    font-size: 18px;
+}
+
+/* Input de contraseña */
+input[type="password"] {
+    width: 100%;
+    padding: 12px 12px 12px 40px;
+    border: none;
+    border-radius: 8px;
+    background: #021B02;
+    color: #A4DE02;
+    font-size: 16px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input[type="password"]:focus {
+    background: #030303;
+    box-shadow: 0 0 8px #A4DE02;
+}
+
+/* Icono de mostrar/ocultar contraseña */
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    color: #A4DE02;
+    cursor: pointer;
+}
+
+/* Botón */
+.btn,
+button[type="submit"] {
+    width: 100%;
+    background-color: #A4DE02;
+    border: none;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #000;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+.btn:hover,
+button[type="submit"]:hover {
+    background-color: #09a316;
+}
+
+/* Mensajes flash */
+.flash-message {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.flash-message.success-message {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.flash-message.error-message {
+    background-color: #E53935;
+    color: white;
+}
+
+/* Links */
+.recover-links {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.recover-links a {
+    color: #1a1f0b;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.recover-links a:hover {
+    text-decoration: underline;
+}

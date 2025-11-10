@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Panel de Administración - VITRI SENA</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body { font-family: Inter, sans-serif; background-color: #f4f7f9; }
+    .card { border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.08); }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    .hidden-el { display:none; }
+    .tab-button.active { border-bottom: 2px solid #16a34a; color: #16a34a; }
+    .chart-container { 
+      position: relative; 
+      height: 350px; 
+      width: 100%;
+      padding: 20px;
+    }
+    /* Mantiene el menú fijo arriba */
+  .tabs-menu {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: #fff;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  /* Estilo general de botones */
+  .tab-button {
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    color: #4b5563; /* gris */
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s;
+  }
+
+  /* Efecto al pasar el mouse */
+  .tab-button:hover {
+    color: #16a34a;
+  }
+
+  /* Estilo cuando la pestaña está activa */
+  .tab-button.active {
+    color: #16a34a;
+    border-bottom-color: #16a34a;
+  }
+
+  .chart-wrapper {
+      background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(147, 197, 253, 0.2);
+      border: 1px solid #bfdbfe;
+      transition: all 0.3s ease;
+    }
+    .chart-wrapper:hover {
+      box-shadow: 0 8px 20px rgba(147, 197, 253, 0.3);
+      transform: translateY(-2px);
+    }
+    .chart-title {
+      color: #1e40af;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    canvas {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    select {
+      transition: all 0.2s ease;
+    }
+    select:hover {
+      transform: scale(1.02);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="bg-white p-4 shadow-lg sticky top-0 z-10">
+  <div class="max-w-7xl mx-auto flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-green-700">🌾 VITRI SENA | Admin</h1>
+    <div class="flex items-center space-x-4">
+      <span class="text-gray-600 hidden sm:inline">Hola, {{ session.get('nombre_usuario','Administrador') }}</span>
+      <a href="{{ url_for('administrador_logout') }}" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg">Cerrar Sesión</a>
+    </div>
+  </div>
+</nav>
+
+<div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="mb-6 space-y-2">
+        {% for category, message in messages %}
+          {% set color = 'bg-green-100 border-green-400 text-green-700' if category=='success' else 'bg-red-100 border-red-400 text-red-700' if category=='danger' else 'bg-blue-100 border-blue-400 text-blue-700' %}
+          <div class="{{ color }} border p-4 rounded-lg" role="alert">
+            <strong class="font-bold">{{ category.capitalize() }}:</strong>
+            <span class="block sm:inline">{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <h2 class="text-3xl font-extrabold text-gray-800 mb-6">📊 Panel de Administración VITRI SENA </h2>
+
+  <!-- Resumen -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="card bg-white p-6 border-l-4 border-green-500">
+      <p class="text-sm text-gray-500">Total Productos</p>
+      <p class="text-3xl font-bold">{{ productos|length }}</p>
+    </div>
+    <div class="card bg-white p-6 border-l-4 border-blue-500">
+      <p class="text-sm text-gray-500">Usuarios</p>
+      <p class="text-3xl font-bold">{{ usuarios|length }}</p>
+    </div>
+    <div class="card bg-white p-6 border-l-4 border-red-500">
+      <p class="text-sm text-gray-500">Productos en Alerta</p>
+      <p class="text-3xl font-bold">{{ alertas|length }}</p>
+    </div>
+    <div class="card bg-white p-6 border-l-4 border-purple-500">
+      <p class="text-sm text-gray-500">PQRS Pendientes</p>
+      <p class="text-3xl font-bold">{{ pqrs_list|selectattr('estado','equalto','pendiente')|list|length }}</p>
+    </div>
+  </div>
+
+  <!-- Pestañas -->
+  <div class="bg-white rounded-lg shadow mb-6 sticky top-16 z-20">
+    <div class="flex flex-wrap border-b">
+      <button onclick="showTab('productos', this)" class="tab-button active">📦 Productos</button>
+      <button onclick="showTab('estadisticas', this)" class="tab-button">📈 Estadísticas</button>
+      <button onclick="showTab('pqrs', this)" class="tab-button">📨 PQRS</button>
+      <button onclick="showTab('alertas', this)" class="tab-button">⚠️ Alertas</button>
+      <button onclick="showTab('usuarios', this)" class="tab-button">👥 Usuarios</button>
+      <button onclick="showTab('facturas', this)" class="tab-button">🧾 Historial de Facturas</button>
+      <button onclick="showTab('suspender', this)" class="tab-button">🚫 Suspension</button>
+
+    </div>
+  </div>
+
+  <!-- =========================
+       PESTAÑA: PRODUCTOS
+       ========================= -->
+  <div id="productos-tab" class="tab-content active">
+    <div class="card bg-white p-6 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-semibold">Gestión de Inventario</h3>
+        <div class="flex items-center space-x-2">
+          <button id="btnToggleAdd" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded font-semibold">➕ Agregar producto</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto mb-4">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Categoría</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Precio</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Vencimiento</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200 text-sm">
+            {% for prod in productos %}
+            <tr>
+              <td class="px-3 py-2">{{ prod.id_producto }}</td>
+              <td class="px-3 py-2">{{ prod.nombre }}</td>
+              <td class="px-3 py-2">{{ prod.nombre_cat }}</td>
+              <td class="px-3 py-2">${{ '%.2f'|format(prod.precio_unidad) }}</td>
+              <td class="px-3 py-2">{{ prod.stock if prod.stock else 'N/A' }}</td>
+              <td class="px-3 py-2">{% if prod.fecha_vencimiento %}{{ prod.fecha_vencimiento.strftime('%d/%m/%Y') }}{% else %}N/A{% endif %}</td>
+              <td class="px-3 py-2 space-x-2">
+                <!-- Pasamos datos completos seguros en un atributo data-prod (JSON) -->
+                <button
+                  class="text-indigo-600 hover:text-indigo-900 btn-edit"
+                  type="button"
+                  data-prod='{{ {
+                      "id": prod.id_producto,
+                      "nombre": prod.nombre,
+                      "id_categoria": prod.id_categoria if prod.id_categoria is not none else 0,
+                      "descripcion": prod.descripcion if prod.descripcion is not none else "",
+                      "precio_unidad": prod.precio_unidad if prod.precio_unidad is not none else 0,
+                      "stock": prod.stock if prod.stock is not none else 0,
+                      "fecha_vencimiento": (prod.fecha_vencimiento.strftime("%Y-%m-%d") if prod.fecha_vencimiento else ""),
+                      "unidad": prod.unidad if prod.unidad is not none else "",
+                      "precio_oferta": prod.precio_oferta if prod.precio_oferta is not none else "",
+                      "en_oferta": prod.en_oferta if prod.en_oferta is not none else 0,
+                      "imagen_url": prod.imagen_url if prod.imagen_url is not none else ""
+                  } | tojson | safe }}'>
+                  ✏️ Editar
+                </button>
+                
+
+                <button
+                  class="text-green-600 hover:text-green-900 btn-entrada block"
+                  type="button"
+                  data-id="{{ prod.id_producto }}"
+                  data-nombre="{{ prod.nombre }}"
+                  data-stock="{{ prod.stock }}">
+                  ➕ Entrada
+                </button>
+
+                <button
+                  class="text-orange-600 hover:text-orange-900 btn-salida block"
+                  type="button"
+                  data-id="{{ prod.id_producto }}"
+                  data-nombre="{{ prod.nombre }}"
+                  data-stock="{{ prod.stock }}">
+                  ➖ Salida
+                </button>
+
+
+                <form method="POST" action="{{ url_for('eliminar_producto', id_producto=prod.id_producto) }}" class="inline" onsubmit="return confirm('¿Eliminar este producto?')">
+                  <button type="submit" class="text-red-600 hover:text-red-900">🗑️ Eliminar</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+     <!-- FORMULARIO: AGREGAR (toggle) -->
+      <div id="addSection" class="card p-4 bg-white hidden-el mb-4">
+        <h4 class="font-semibold mb-2">➕ Agregar Producto</h4>
+        <form method="POST" action="{{ url_for('agregar_producto') }}">
+          <div class="space-y-3">
+            <div><label class="text-sm">Nombre *</label><input name="nombre" required class="w-full border p-2 rounded" /></div>
+            <div><label class="text-sm">Categoría *</label>
+              <select name="id_categoria" required class="w-full border p-2 rounded">
+                <option value="">Seleccione</option>
+                {% for cat in categorias %}<option value="{{ cat.id_categoria }}">{{ cat.nombre_cat }}</option>{% endfor %}
+              </select>
+            </div>
+            <div><label class="text-sm">Descripción</label><textarea name="descripcion" class="w-full border p-2 rounded"></textarea></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-sm">Precio *</label><input type="number" step="0.01" name="precio_unidad" required class="w-full border p-2 rounded" /></div>
+              <div><label class="text-sm">Stock *</label><input type="number" name="stock" required class="w-full border p-2 rounded" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-sm">Vencimiento</label><input type="date" name="fecha_vencimiento" class="w-full border p-2 rounded" /></div>
+              <div><label class="text-sm">Unidad</label><input name="unidad" class="w-full border p-2 rounded" placeholder="kg, unidad" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-sm">Precio Oferta</label><input type="number" step="0.01" name="precio_oferta" class="w-full border p-2 rounded" /></div>
+              <div class="flex items-center"><input type="checkbox" name="en_oferta" id="en_oferta_add" /><label for="en_oferta_add" class="ml-2 text-sm">En oferta</label></div>
+            </div>
+            <div><label class="text-sm">Imagen URL</label><input name="imagen_url" class="w-full border p-2 rounded" placeholder="/static/uploads/imagen.jpg" /></div>
+            <div class="flex justify-end mt-2"><button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Crear Producto</button></div>
+          </div>
+        </form>
+      </div>
+
+      <!-- FORMULARIO: EDITAR -->
+      <div id="editarSection" class="card p-4 bg-white hidden-el mb-4">
+        <h4 class="font-semibold mb-2">✏️ Editar Producto</h4>
+        <form id="editarForm" method="POST" action="">
+          <input type="hidden" id="edit_id" name="id_producto" />
+          <div class="space-y-3">
+            <div><label class="text-sm">Nombre *</label><input id="edit_nombre" name="nombre" required class="w-full border p-2 rounded" /></div>
+            <div><label class="text-sm">Categoría *</label>
+              <select id="edit_categoria" name="id_categoria" required class="w-full border p-2 rounded">
+                <option value="">Seleccione</option>
+                {% for cat in categorias %}<option value="{{ cat.id_categoria }}">{{ cat.nombre_cat }}</option>{% endfor %}
+              </select>
+            </div>
+            <div><label class="text-sm">Descripción</label><textarea id="edit_descripcion" name="descripcion" class="w-full border p-2 rounded"></textarea></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-sm">Precio *</label><input id="edit_precio_unidad" name="precio_unidad" type="number" step="0.01" required class="w-full border p-2 rounded" /></div>
+            <div><label class="text-sm">Stock Actual</label>
+            <input id="edit_stock" name="stock" type="number"
+                class="w-full border p-2 rounded bg-gray-100 text-gray-600"
+              readonly />
+            </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-sm">Vencimiento</label><input id="edit_fecha_vencimiento" name="fecha_vencimiento" type="date" class="w-full border p-2 rounded" /></div>
+              <div><label class="text-sm">Unidad</label><input id="edit_unidad" name="unidad" class="w-full border p-2 rounded" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-sm">Precio Oferta</label><input id="edit_precio_oferta" name="precio_oferta" type="number" step="0.01" class="w-full border p-2 rounded" /></div>
+              <div class="flex items-center"><input id="edit_en_oferta" name="en_oferta" type="checkbox" /><label for="edit_en_oferta" class="ml-2 text-sm">En oferta</label></div>
+            </div>
+            <div><label class="text-sm">Imagen URL</label><input id="edit_imagen_url" name="imagen_url" class="w-full border p-2 rounded" /></div>
+
+            <div class="flex justify-between mt-2">
+              <button type="button" onclick="cancelarEdicion()" class="px-4 py-2 border rounded">Cancelar</button>
+              <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded">Guardar Cambios</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- FORMULARIO: ENTRADA -->
+      <div id="entradaSection" class="card p-4 bg-white hidden-el mb-4">
+        <h4 class="font-semibold mb-2 text-green-700">➕ Entrada de Producto</h4>
+        <form method="POST" action="{{ url_for('entrada_producto') }}">
+          <input type="hidden" id="ent_producto_id" name="id_producto" />
+          <div class="space-y-3">
+            <div><label class="text-sm">Producto</label><input id="ent_producto_nombre" class="w-full border p-2 rounded bg-gray-100" readonly /></div>
+            <div><label class="text-sm">Stock actual</label><input id="ent_stock_actual" type="number" class="w-full border p-2 rounded bg-gray-100" readonly /></div>
+            <div><label class="text-sm">Cantidad a ingresar *</label><input name="cantidad" type="number" required min="1" class="w-full border p-2 rounded" /></div>
+            <div><label class="text-sm">Observación (opcional)</label><textarea name="observacion" class="w-full border p-2 rounded"></textarea></div>
+            <div class="flex justify-between mt-2">
+              <button type="button" onclick="cancelarEntrada()" class="px-4 py-2 border rounded">Cancelar</button>
+              <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded">Registrar Entrada</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- FORMULARIO: SALIDA -->
+      <div id="salidaSection" class="card p-4 bg-white hidden-el mb-4">
+        <h4 class="font-semibold mb-2 text-orange-700">➖ Salida de Producto</h4>
+        <form method="POST" action="{{ url_for('salida_producto') }}">
+          <input type="hidden" id="sal_producto_id" name="id_producto" />
+          <div class="space-y-3">
+            <div><label class="text-sm">Producto</label><input id="sal_producto_nombre" class="w-full border p-2 rounded bg-gray-100" readonly /></div>
+            <div><label class="text-sm">Stock actual</label><input id="sal_stock_actual" type="number" class="w-full border p-2 rounded bg-gray-100" readonly /></div>
+            <div><label class="text-sm">Cantidad a retirar *</label><input name="cantidad" type="number" required min="1" class="w-full border p-2 rounded" /></div>
+            <div><label class="text-sm">Motivo / Observación</label><textarea name="observacion" class="w-full border p-2 rounded"></textarea></div>
+            <div class="flex justify-between mt-2">
+              <button type="button" onclick="cancelarSalida()" class="px-4 py-2 border rounded">Cancelar</button>
+              <button type="submit" class="px-4 py-2 bg-orange-600 text-white rounded">Registrar Salida</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- =========================
+       PESTAÑA: ESTADÍSTICAS
+       ========================= -->
+  <div id="estadisticas-tab" class="tab-content">
+    <div class="card bg-white p-6 mb-6">
+      <h3 class="text-xl font-semibold mb-4">📈 Estadísticas</h3>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Ventas Diarias -->
+        <div class="chart-wrapper">
+          <div class="flex justify-between items-center mb-4">
+            <h4 class="chart-title">💰 Ventas Diarias</h4>
+            <select id="selectTipoVentas" class="px-3 py-1 bg-white border border-blue-300 rounded-lg text-sm text-blue-700 font-semibold cursor-pointer hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-400">
+              <option value="line">📈 Línea</option>
+              <option value="bar">📊 Barras</option>
+              <option value="area">📉 Área</option>
+            </select>
+          </div>
+          <div class="chart-container">
+            <canvas id="ventasDiariasChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Facturación por Cliente -->
+        <div class="chart-wrapper">
+          <div class="flex justify-between items-center mb-4">
+            <h4 class="chart-title">👥 Facturación por Cliente</h4>
+            <select id="selectTipoFacturacion" class="px-3 py-1 bg-white border border-blue-300 rounded-lg text-sm text-blue-700 font-semibold cursor-pointer hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-400">
+              <option value="bar">📊 Barras</option>
+              <option value="horizontalBar">📊 Barras H.</option>
+              <option value="pie">🍰 Circular</option>
+              <option value="doughnut">🍩 Dona</option>
+              <option value="polarArea">⭕ Polar</option>
+            </select>
+          </div>
+          <div class="chart-container">
+            <canvas id="facturacionClientesChart"></canvas>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Top Productos -->
+      <div class="chart-wrapper">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="chart-title">🛒 Top 10 Productos Más Vendidos</h4>
+          <select id="selectTipoRanking" class="px-3 py-1 bg-white border border-blue-300 rounded-lg text-sm text-blue-700 font-semibold cursor-pointer hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-400">
+            <option value="horizontalBar">📊 Barras H.</option>
+            <option value="bar">📊 Barras</option>
+            <option value="pie">🍰 Circular</option>
+            <option value="doughnut">🍩 Dona</option>
+            <option value="radar">🎯 Radar</option>
+          </select>
+        </div>
+        <div class="chart-container" style="height: 450px;">
+          <canvas id="rankingChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================
+       PESTAÑA: PQRS
+       ========================= -->
+  <div id="pqrs-tab" class="tab-content">
+    <div class="card p-6 bg-white">
+      <h3 class="text-lg font-semibold mb-3">Gestión de PQRS</h3>
+      {% for pqrs in pqrs_list %}
+      <div class="border rounded p-3 mb-3 {{ 'bg-yellow-50' if pqrs.estado=='pendiente' else 'bg-green-50' }}">
+        <div class="flex justify-between items-start">
+          <div>
+            <strong>PQRS-{{ pqrs.id_pqrs }}:</strong> {{ pqrs.asunto }} - {{ pqrs.nombre }}
+            <div class="text-xs text-gray-500">{{ pqrs.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</div>
+            <div class="text-xs text-gray-500">Correo: {{ pqrs.correo }}</div>
+          </div>
+          <div>
+            <span class="px-2 py-1 rounded text-xs {{ 'bg-yellow-500 text-white' if pqrs.estado=='pendiente' else 'bg-green-500 text-white' }}">{{ pqrs.estado }}</span>
+          </div>
+        </div>
+        <div class="mt-2 text-gray-700">{{ pqrs.mensaje }}</div>
+        {% if pqrs.estado=='pendiente' %}
+        <form method="POST" action="{{ url_for('responder_pqrs', id_pqrs=pqrs.id_pqrs) }}" class="mt-2">
+          <textarea name="respuesta" rows="2" class="w-full border p-2 rounded" placeholder="Escribe tu respuesta..." required></textarea>
+          <div class="mt-2 flex gap-2">
+            <button type="submit" class="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700">Responder</button>
+            <form method="POST" action="{{ url_for('cambiar_estado_pqrs', id_pqrs=pqrs.id_pqrs, nuevo_estado='en_proceso') }}" class="inline">
+              <button type="submit" class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Marcar en Proceso</button>
+            </form>
+          </div>
+        </form>
+        {% elif pqrs.respuesta %}
+        <div class="mt-2 p-2 bg-gray-100 rounded">
+          <strong class="text-sm">Respuesta:</strong>
+          <p class="text-sm">{{ pqrs.respuesta }}</p>
+          <p class="text-xs text-gray-500">Respondido: {{ pqrs.fecha_respuesta.strftime('%d/%m/%Y %H:%M') if pqrs.fecha_respuesta else 'N/A' }}</p>
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="text-center text-gray-500 py-4">No hay PQRS registrados</p>
+      {% endfor %}
+    </div>
+  </div>
+  <!-- =========================
+       PESTAÑA: ALERTAS
+       ========================= -->
+  <div id="alertas-tab" class="tab-content">
+    <div class="card p-6 bg-white">
+      <h3 class="text-lg font-semibold mb-3">⚠️ Alertas de Vencimiento (≤ 7 días)</h3>
+      {% if alertas %}
+      <div class="space-y-2">
+        {% for a in alertas %}
+        <div class="p-3 border-l-4 rounded {{ 'border-red-500 bg-red-50' if a.dias_restantes < 0 else 'border-orange-500 bg-orange-50' }}">
+          <div class="flex justify-between items-center">
+            <div>
+              <strong>{{ a.nombre }}</strong>
+              <div class="text-sm text-gray-600">Fecha vencimiento: {{ a.fecha }}</div>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-1 rounded text-xs font-semibold {{ 'bg-red-600 text-white' if a.dias_restantes < 0 else 'bg-orange-600 text-white' }}">
+                {{ a.estado }}
+              </span>
+              <div class="text-sm mt-1">{{ a.dias_restantes }} días</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-center text-gray-500 py-4">No hay productos próximos a vencer</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- =========================
+       PESTAÑA: USUARIOS
+       ========================= -->
+  <div id="usuarios-tab" class="tab-content">
+    <div class="card p-6 bg-white">
+      <h3 class="text-lg font-semibold mb-3">👥 Usuarios del Sistema</h3>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Correo</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Rol</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Fecha Creación</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200 text-sm">
+            {% for u in usuarios %}
+            <tr>
+              <td class="px-3 py-2">{{ u.id_usuario }}</td>
+              <td class="px-3 py-2">{{ u.nombre_usuario }}</td>
+              <td class="px-3 py-2">{{ u.correo }}</td>
+              <td class="px-3 py-2">
+                <span class="px-2 py-1 rounded text-xs {{ 'bg-purple-100 text-purple-800' if u.usuario_rol == 'administrador' else 'bg-blue-100 text-blue-800' }}">
+                  {{ u.usuario_rol }}
+                </span>
+              </td>
+              <td class="px-3 py-2">
+                <span class="px-2 py-1 rounded text-xs {{ 'bg-green-100 text-green-800' if u.estado == 'activo' else 'bg-red-100 text-red-800' }}">
+                  {{ u.estado }}
+                </span>
+              </td>
+              <td class="px-3 py-2">{{ u.fecha_creacion.strftime('%d/%m/%Y') if u.fecha_creacion else 'N/A' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================
+     PESTAÑA: HISTORIAL DE FACTURAS
+     ========================= -->
+<div id="facturas-tab" class="tab-content">
+  <div class="card p-6 bg-white">
+    <h3 class="text-lg font-semibold mb-3">🧾 Historial de Facturas</h3>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Número Pedido</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cliente</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Correo</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200 text-sm">
+          {% for f in facturas %}
+          <tr>
+            <td class="px-3 py-2">{{ f.numero_pedido }}</td>
+            <td class="px-3 py-2">{{ f.nombre_cli }}</td>
+            <td class="px-3 py-2">{{ f.correo }}</td>
+            <td class="px-3 py-2">{{ f.fecha_venta.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td class="px-3 py-2">${{ '%.2f'|format(f.total_venta) }}</td>
+            <td class="px-3 py-2">
+              <a href="{{ url_for('ver_factura', numero_pedido=f.numero_pedido, from_administrador=1) }}"
+                 target="_blank" 
+                 class="text-blue-600 hover:text-blue-800 font-semibold">Ver Factura</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-gray-500 py-4">No hay facturas registradas</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div> <!-- container -->
+
+<!-- ========================= 
+     PESTAÑA: suspencion
+     ========================= -->
+<div id="suspender" class="tab-content hidden">
+  <h2 class="text-xl font-semibold mb-4">Gestión de Suspensiones</h2>
+
+  <!-- 🔔 Mensajes Flash -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="mb-4">
+        {% for category, message in messages %}
+          <div class="
+            px-4 py-2 rounded-md text-white text-sm font-medium mb-2
+            {% if category == 'success' %}
+              bg-green-500
+            {% elif category == 'danger' %}
+              bg-red-500
+            {% elif category == 'info' %}
+              bg-blue-500
+            {% else %}
+              bg-gray-500
+            {% endif %}
+          ">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <table class="min-w-full bg-white border border-gray-200 rounded-lg shadow">
+  <thead class="bg-gray-100">
+    <tr>
+      <th class="border px-3 py-2">ID Cliente</th>
+      <th class="border px-3 py-2">ID Usuario</th>
+      <th class="border px-3 py-2">Nombre</th>
+      <th class="border px-3 py-2">Correo</th>
+      <th class="border px-3 py-2">Observación</th>
+      <th class="border px-3 py-2">Estado</th>
+      <th class="border px-3 py-2">Fecha suspensión</th>
+      <th class="border px-3 py-2">Fecha reactivación</th>
+      <th class="border px-3 py-2 text-center">Acción</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for c in clientes %}
+    <tr class="hover:bg-gray-50">
+      <td class="py-2 px-3 border-b">{{ c.id_cliente }}</td>
+      <td class="py-2 px-3 border-b">{{ c.id_usuario }}</td>
+      <td class="py-2 px-3 border-b">{{ c.nombre_cli }}</td>
+      <td class="py-2 px-3 border-b">{{ c.correo }}</td>
+
+      <form method="POST" action="{{ url_for('suspender_cliente', id_cliente=c.id_cliente) }}">
+        <td class="py-2 px-3 border-b">
+          <input type="text" name="observacion" placeholder="Motivo de suspensión"
+            value="{{ c.observacion or '' }}"
+            class="border rounded-md px-2 py-1 w-full focus:ring focus:ring-yellow-200">
+        </td>
+
+        <td class="py-2 px-3 border-b text-center">
+          {% if c.estado == 'suspendido' %}
+            <span class="text-red-500 font-medium">Suspendido</span>
+          {% else %}
+            <span class="text-green-600 font-medium">Activo</span>
+          {% endif %}
+        </td>
+
+        <td class="py-2 px-3 border-b text-sm text-gray-600 text-center">
+          {{ c.fecha_suspension.strftime('%Y-%m-%d %H:%M:%S') if c.fecha_suspension else '-' }}
+        </td>
+
+        <td class="py-2 px-3 border-b text-sm text-gray-600 text-center">
+          {{ c.fecha_reactivacion.strftime('%Y-%m-%d %H:%M:%S') if c.fecha_reactivacion else '-' }}
+        </td>
+
+        <td class="py-2 px-3 border-b text-center">
+          {% if c.estado != 'suspendido' %}
+            <button type="submit"
+              class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded-md shadow">
+              Suspender
+            </button>
+          {% else %}
+            <button disabled
+              class="bg-gray-400 text-white px-3 py-1 rounded-md cursor-not-allowed">
+              En suspensión
+            </button>
+          {% endif %}
+        </td>
+      </form>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+</div> <!-- main content -->
+
+<script>
+  function showTab(name, button){
+  // Oculta todo el contenido
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  
+  // Muestra la pestaña seleccionada
+  const el = document.getElementById(name + '-tab') || document.getElementById(name);
+  if(el) el.classList.add('active');
+
+  // Actualiza la pestaña activa visualmente
+  document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+  if(button) button.classList.add('active');
+    
+    if(name==='estadisticas'){ 
+      setTimeout(() => {
+        renderVentasDiariasChart(); 
+        renderFacturacionChart(); 
+        renderproductosvendidosChart();
+        renderRankingChart();
+      }, 100);
+    }
+  }
+
+  // ========== SETUP ==========
+  document.addEventListener('DOMContentLoaded', ()=>{ 
+    setupControls();
+    setupChartTypeSelectors();
+  });
+
+  function setupControls(){
+    // Toggle agregar
+    const btnToggle = document.getElementById('btnToggleAdd');
+    const addSection = document.getElementById('addSection');
+    btnToggle.addEventListener('click', ()=> {
+      hideAllForms();
+      if(addSection.classList.contains('hidden-el')) {
+        addSection.classList.remove('hidden-el');
+        btnToggle.textContent = '✖ Cerrar';
+      } else {
+        addSection.classList.add('hidden-el');
+        btnToggle.textContent = '➕ Agregar producto';
+      }
+      addSection.scrollIntoView({behavior:'smooth'});
+    });
+
+    // Botones editar
+    document.querySelectorAll('.btn-edit').forEach(btn => {
+      btn.addEventListener('click', () => abrirEditarBtn(btn));
+    });
+
+    // Botones entrada
+    document.querySelectorAll('.btn-entrada').forEach(btn => {
+      btn.addEventListener('click', () => abrirEntrada(btn));
+    });
+
+    // Botones salida
+    document.querySelectorAll('.btn-salida').forEach(btn => {
+      btn.addEventListener('click', () => abrirSalida(btn));
+    });
+  }
+
+  // ========== FUNCIONES FORMULARIOS ==========
+  function hideAllForms(){
+    document.getElementById('addSection').classList.add('hidden-el');
+    document.getElementById('editarSection').classList.add('hidden-el');
+    document.getElementById('entradaSection').classList.add('hidden-el');
+    document.getElementById('salidaSection').classList.add('hidden-el');
+    document.getElementById('btnToggleAdd').textContent = '➕ Agregar producto';
+  }
+
+  function abrirEditarBtn(button){
+    try {
+      hideAllForms();
+      const json = button.getAttribute('data-prod') || '{}';
+      const prod = JSON.parse(json);
+
+      const editarSection = document.getElementById('editarSection');
+      const editarForm = document.getElementById('editarForm');
+      editarSection.classList.remove('hidden-el');
+
+      editarForm.action = `/admin/productos/editar/${prod.id}`;
+
+      document.getElementById('edit_id').value = prod.id || '';
+      document.getElementById('edit_nombre').value = prod.nombre || '';
+      document.getElementById('edit_categoria').value = prod.id_categoria || '';
+      document.getElementById('edit_descripcion').value = prod.descripcion || '';
+      document.getElementById('edit_precio_unidad').value = (prod.precio_unidad !== null && prod.precio_unidad !== undefined) ? parseFloat(prod.precio_unidad).toFixed(2) : '';
+      document.getElementById('edit_stock').value = prod.stock || 0;
+      document.getElementById('edit_fecha_vencimiento').value = prod.fecha_vencimiento || '';
+      document.getElementById('edit_unidad').value = prod.unidad || '';
+      document.getElementById('edit_precio_oferta').value = prod.precio_oferta || '';
+      document.getElementById('edit_en_oferta').checked = (String(prod.en_oferta) === '1' || String(prod.en_oferta).toLowerCase() === 'true');
+      document.getElementById('edit_imagen_url').value = prod.imagen_url || '';
+
+      editarSection.scrollIntoView({behavior:'smooth'});
+    } catch(err){
+      console.error('Error parseando data-prod:', err);
+      alert('Error al cargar datos de edición.');
+    }
+  }
+
+  function cancelarEdicion(){
+    document.getElementById('editarSection').classList.add('hidden-el');
+    document.getElementById('editarForm').action = '';
+  }
+
+  function abrirEntrada(button){
+    hideAllForms();
+    const id = button.getAttribute('data-id');
+    const nombre = button.getAttribute('data-nombre');
+    const stock = button.getAttribute('data-stock');
+
+    document.getElementById('ent_producto_id').value = id;
+    document.getElementById('ent_producto_nombre').value = nombre;
+    document.getElementById('ent_stock_actual').value = stock;
+
+    const entradaSection = document.getElementById('entradaSection');
+    entradaSection.classList.remove('hidden-el');
+    entradaSection.scrollIntoView({behavior:'smooth'});
+  }
+
+  function cancelarEntrada(){
+    document.getElementById('entradaSection').classList.add('hidden-el');
+  }
+
+  function abrirSalida(button){
+    hideAllForms();
+    const id = button.getAttribute('data-id');
+    const nombre = button.getAttribute('data-nombre');
+    const stock = button.getAttribute('data-stock');
+
+    document.getElementById('sal_producto_id').value = id;
+    document.getElementById('sal_producto_nombre').value = nombre;
+    document.getElementById('sal_stock_actual').value = stock;
+
+    const salidaSection = document.getElementById('salidaSection');
+    salidaSection.classList.remove('hidden-el');
+    salidaSection.scrollIntoView({behavior:'smooth'});
+  }
+
+  function cancelarSalida(){
+    document.getElementById('salidaSection').classList.add('hidden-el');
+  }
+
+  // ========== CHARTS ==========
+  const ventasDiariasData = JSON.parse('{{ ventas_diarias | default([]) | tojson | safe }}');
+  const facturacionClientesData = JSON.parse('{{ facturacion_clientes | default([]) | tojson | safe }}');
+  const historialData = JSON.parse('{{ historial | default([]) | tojson | safe }}');
+  const productosvendidosData = JSON.parse('{{ productos_vendidos | default([]) | tojson | safe }}');
+
+  let ventasDiariasChartInstance = null;
+  let facturacionChartInstance = null;
+  let rankingChartInstance = null;
+
+  let tipoVentas = 'line';
+  let tipoFacturacion = 'bar';
+  let tipoRanking = 'horizontalBar';
+
+  function setupChartTypeSelectors(){
+    document.getElementById('selectTipoVentas').addEventListener('change', function(){
+      tipoVentas = this.value;
+      renderVentasDiariasChart();
+    });
+
+    document.getElementById('selectTipoFacturacion').addEventListener('change', function(){
+      tipoFacturacion = this.value;
+      renderFacturacionChart();
+    });
+
+    document.getElementById('selectTipoRanking').addEventListener('change', function(){
+      tipoRanking = this.value;
+      renderRankingChart();
+    });
+  }
+
+  function renderVentasDiariasChart(){
+  console.log("🟦 renderVentasDiariasChart() ejecutada");
+
+    const ctx = document.getElementById('ventasDiariasChart');
+    if(!ctx) return;
+    
+    const data = ventasDiariasData || [];
+    if(!data.length){ 
+      ctx.parentElement.innerHTML = '<p class="text-center text-blue-600 py-8">No hay datos de ventas diarias</p>'; 
+      return; 
+    }
+    
+    const labels = data.map(i=>i.fecha);
+    const values = data.map(i=>parseFloat(i.total));
+    
+    if(ventasDiariasChartInstance) ventasDiariasChartInstance.destroy();
+    
+    ventasDiariasChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: { 
+        labels, 
+        datasets: [{ 
+          label:'Ventas ($)', 
+          data: values, 
+          fill: true,
+          backgroundColor: 'rgba(147, 197, 253, 0.3)',
+          borderColor: 'rgb(96, 165, 250)',
+          borderWidth: 3,
+          tension: 0.4,
+          pointBackgroundColor: 'rgb(59, 130, 246)',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointHoverBackgroundColor: 'rgb(37, 99, 235)',
+          pointHoverBorderWidth: 3
+        }] 
+      },
+      options: { 
+        responsive: true, 
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              font: { size: 13, weight: 'bold' },
+              padding: 15,
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0,0,0,0.8)',
+            padding: 12,
+            titleFont: { size: 14 },
+            bodyFont: { size: 13 },
+            callbacks: {
+              label: function(context) {
+                return 'Ventas ($): ' + context.parsed.y.toFixed(2);
+              }
+            }
+          }
+        },
+        scales:{ 
+          y: { 
+            beginAtZero: true,
+            grid: {
+              color: 'rgba(0,0,0,0.05)'
+            },
+            ticks: {
+              font: { size: 12 },
+              callback: function(value) {
+                return '$' + value.toFixed(0);
+              }
+            }
+          },
+          x: {
+            grid: {
+              display: false
+            },
+            ticks: {
+              font: { size: 11 }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function renderFacturacionChart(){
+    const ctx = document.getElementById('facturacionClientesChart');
+    if(!ctx) return;
+    
+    const data = facturacionClientesData || [];
+    if(!data.length){ 
+      ctx.parentElement.innerHTML = '<p class="text-center text-blue-600 py-8">No hay datos de facturación por cliente</p>'; 
+      return; 
+    }
+    
+    // Limitar a los top 10 clientes
+    const topClientes = data.slice(0, 10);
+    const labels = topClientes.map(i=>i.cliente);
+    const values = topClientes.map(i=>parseFloat(i.total));
+    
+    // Colores pasteles suaves
+    const colors = [
+      'rgba(147, 197, 253, 0.8)', // azul claro
+      'rgba(196, 181, 253, 0.8)', // morado claro
+      'rgba(252, 165, 165, 0.8)', // rosa claro
+      'rgba(253, 186, 116, 0.8)', // naranja claro
+      'rgba(134, 239, 172, 0.8)', // verde claro
+      'rgba(165, 243, 252, 0.8)', // cyan claro
+      'rgba(251, 207, 232, 0.8)', // rosa pastel
+      'rgba(196, 229, 255, 0.8)', // azul pastel
+      'rgba(229, 225, 255, 0.8)', // lavanda
+      'rgba(254, 215, 170, 0.8)'  // melocotón
+    ];
+    
+    if(facturacionChartInstance) facturacionChartInstance.destroy();
+    
+    facturacionChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: { 
+        labels, 
+        datasets: [{ 
+          label:'Facturación ($)', 
+          data: values, 
+          backgroundColor: colors.slice(0, values.length),
+          borderColor: colors.slice(0, values.length).map(c => c.replace('0.8', '1')),
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false
+        }] 
+      },
+      options: { 
+        responsive: true, 
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              font: { size: 13, weight: 'bold' },
+              padding: 15,
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0,0,0,0.8)',
+            padding: 12,
+            titleFont: { size: 14 },
+            bodyFont: { size: 13 },
+            callbacks: {
+              label: function(context) {
+                return 'Total: $' + context.parsed.y.toFixed(2);
+              }
+            }
+          }
+        },
+        scales:{ 
+          y: { 
+            beginAtZero: true,
+            grid: {
+              color: 'rgba(0,0,0,0.05)'
+            },
+            ticks: {
+              font: { size: 12 },
+              callback: function(value) {
+                return '$' + value.toFixed(0);
+              }
+            }
+          },
+          x: {
+            grid: {
+              display: false
+            },
+            ticks: {
+              font: { size: 11 },
+              maxRotation: 45,
+              minRotation: 45
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function renderRankingChart(){
+    const ctx = document.getElementById('rankingChart');
+    if(!ctx) return;
+    
+    const data = productosvendidosData || [];
+    if(!data.length){ 
+      ctx.parentElement.innerHTML = '<p class="text-center text-blue-600 py-8">No hay datos de productos vendidos</p>'; 
+      return; 
+    }
+    
+    const labels = data.map(i => i.producto);
+    const values = data.map(i => parseFloat(i.total_vendido));
+
+    
+    const colors = [
+      'rgba(147, 197, 253, 0.8)', 'rgba(196, 181, 253, 0.8)', 'rgba(252, 165, 165, 0.8)',
+      'rgba(253, 186, 116, 0.8)', 'rgba(134, 239, 172, 0.8)', 'rgba(165, 243, 252, 0.8)',
+      'rgba(251, 207, 232, 0.8)', 'rgba(196, 229, 255, 0.8)', 'rgba(229, 225, 255, 0.8)',
+      'rgba(254, 215, 170, 0.8)'
+    ];
+    
+    if(rankingChartInstance) rankingChartInstance.destroy();
+
+    let config = {
+      type: tipoRanking === 'horizontalBar' ? 'bar' : tipoRanking,
+      data: { 
+        labels, 
+        datasets: [{ 
+          label:'Cantidad Vendida', 
+          data: values, 
+          backgroundColor: colors.slice(0, values.length),
+          borderColor: colors.slice(0, values.length).map(c => c.replace('0.8', '1')),
+          borderWidth: 2
+        }] 
+      },
+      options: { 
+        responsive: true, 
+        maintainAspectRatio: false,
+        indexAxis: tipoRanking === 'horizontalBar' ? 'y' : 'x',
+        plugins: {
+          legend: {
+            display: ['pie', 'doughnut', 'radar'].includes(tipoRanking),
+            position: 'right',
+            labels: {
+              font: { size: 11 },
+              padding: 10,
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(0,0,0,0.8)',
+            padding: 12,
+            titleFont: { size: 14 },
+            bodyFont: { size: 13 },
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.parsed.y || context.parsed.r || context.parsed || 0;
+                return label + ': ' + value + ' unidades';
+              }
+            }
+          }
+        }
+      }
+    };
+
+
+    // Ajustes para gráficos de barras
+    if(['bar', 'horizontalBar'].includes(tipoRanking)){
+      config.data.datasets[0].borderRadius = 8;
+      config.data.datasets[0].borderSkipped = false;
+      config.options.scales = {
+        y: { 
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: { font: { size: 12 } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 11 } }
+        }
+      };
+    }
+
+    // Ajustes para radar
+    if(tipoRanking === 'radar'){
+      config.data.datasets[0].fill = true;
+      config.data.datasets[0].backgroundColor = 'rgba(147, 197, 253, 0.3)';
+      config.data.datasets[0].borderColor = 'rgb(96, 165, 250)';
+      config.data.datasets[0].pointBackgroundColor = 'rgb(59, 130, 246)';
+      config.data.datasets[0].pointBorderColor = '#fff';
+      config.data.datasets[0].pointHoverBackgroundColor = '#fff';
+      config.data.datasets[0].pointHoverBorderColor = 'rgb(59, 130, 246)';
+      config.options.scales = {
+        r: {
+          beginAtZero: true,
+          ticks: { font: { size: 11 } }
+        }
+      };
+    }
+    
+    rankingChartInstance = new Chart(ctx, config);
+  }
+<!-- === SECCIÓN DE SUSPENSIÓN === -->
+  // Función para suspender usuario
+  async function suspenderUsuario(idCliente) {
+    const observacion = document.getElementById(`observacion-${idCliente}`).value.trim();
+    if (!observacion) {
+      alert("⚠️ Debes ingresar un motivo de suspensión.");
+      return;
+    }
+
+    if (!confirm("¿Seguro que deseas suspender a este cliente?")) return;
+
+    try {
+      const response = await fetch(`/admin/suspender_cliente/${idCliente}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ observacion })
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        alert("✅ Cliente suspendido correctamente. Será reactivado automáticamente en 1 minuto.");
+        document.getElementById(`estado-${idCliente}`).textContent = "Suspendido";
+      } else {
+        alert("❌ Error al suspender el cliente: " + (result.message || ""));
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Error al suspender el cliente.");
+    }
+  }
+
+  
+  // 👇 Pega aquí, fuera de la función
+  const estadisticasTab = document.getElementById('estadisticas-tab');
+  const observer = new MutationObserver(() => {
+    if (estadisticasTab.classList.contains('active')) {
+      if (rankingChartInstance) {
+        rankingChartInstance.resize();
+        rankingChartInstance.update();
+      }
+    }
+  });
+  observer.observe(estadisticasTab, { attributes: true, attributeFilter: ['class'] });
+</script>
+</body>
+</html>

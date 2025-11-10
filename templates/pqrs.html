@@ -1,0 +1,146 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema PQRS - Vitri SENA</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pqrs.css') }}">
+
+    <style>
+        /* ESTILO PARA EL FONDO DEL BODY (SOLICITADO) */
+        body {
+            background: url("{{ url_for('static', filename='imagen/fondo.png') }}") no-repeat center center fixed;
+            /* Propiedades adicionales para el fondo */
+            background-size: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header quienes-header text-center p-3 mb-4 bg-light text-dark shadow-sm">
+        Sistema PQRS - Vitri SENA
+    </div>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-lg border-0 pqrs-card-custom"> 
+                    <div class="card-header text-white text-center pqrs-header-custom">
+                        <h2 class="mb-0">Formulario de Solicitud</h2>
+                        <p class="mb-0">Peticiones, Quejas, Reclamos y Sugerencias</p>
+                    </div>
+                    <div class="card-body p-4">
+                        
+                        {# ======================================================= #}
+                        {# LÓGICA PARA DETECTAR EL MENSAJE DE ÉXITO #}
+                        {# ======================================================= #}
+                        {% set flash_messages = get_flashed_messages(with_categories=true) %}
+                        {% set success_message_exists = false %}
+                        
+                        {# Mostrar mensajes Flash (éxito, error, etc.) #}
+                        <div class="mb-3">
+                            {% for category, message in flash_messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                                {# Detectar si hay un mensaje de éxito para ocultar el formulario #}
+                                {% if category == 'success' %}
+                                    {% set success_message_exists = true %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        {# ======================================================= #}
+                        {# BLOQUE DE ÉXITO (Muestra solo esto si la solicitud fue exitosa) #}
+                        {# ======================================================= #}
+                        {% if success_message_exists %}
+                            <div class="text-center py-5">
+                                <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                                <h3 class="mt-3 text-success">¡Formulario Enviado con Éxito!</h3>
+                                <p class="text-muted">Hemos recibido su Petición, Queja, Reclamo o Sugerencia. Pronto recibirá una confirmación y seguimiento en su correo.</p>
+                                
+                                {# Usamos 'pagina_principal' como ruta de regreso, según la lista de archivos #}
+                                <a href="{{ url_for('pagina_principal') }}" class="btn btn-success btn-lg pqrs-btn-submit mt-4">
+                                    <i class="fas fa-home me-2"></i> Ir a la Página Principal
+                                </a>
+                            </div>
+                        
+                        {# ======================================================= #}
+                        {# BLOQUE DEL FORMULARIO (Muestra solo esto si NO hay éxito) #}
+                        {# ======================================================= #}
+                        {% else %}
+                            
+                            <form action="{{ url_for('pqrs') }}" method="POST">
+                                
+                                <div class="mb-3">
+                                    <label for="nombre" class="form-label">Nombre Completo <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="nombre" name="nombre" required aria-describedby="nombreHelp">
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="correo" class="form-label">Correo Electrónico <span class="text-danger">*</span></label>
+                                        <input type="email" class="form-control" id="correo" name="correo" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="telefono" class="form-label">Teléfono (Opcional)</label>
+                                        <input type="tel" class="form-control" id="telefono" name="telefono">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="tipo_pqrs" class="form-label">Tipo de Solicitud <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="tipo_pqrs" name="tipo_pqrs" required>
+                                        <option value="" disabled selected>Selecciona el tipo</option>
+                                        <option value="Peticion">Petición</option>
+                                        <option value="Queja">Queja</option>
+                                        <option value="Reclamo">Reclamo</option>
+                                        <option value="Sugerencia">Sugerencia</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="asunto" class="form-label">Asunto <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="asunto" name="asunto" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="mensaje" class="form-label">Mensaje Detallado <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="mensaje" name="mensaje" rows="5" required></textarea>
+                                </div>
+
+                                <div class="d-grid gap-2 mt-4">
+                                    <button type="submit" class="btn btn-success btn-lg pqrs-btn-submit">Enviar Solicitud</button>
+                                </div>
+
+                            </form>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-footer text-muted text-center pqrs-footer-custom">
+                        {% if not success_message_exists %}
+                            Los campos marcados con <span class="text-danger">*</span> son obligatorios.
+                        {% else %}
+                            Gracias por su confianza.
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="d-grid mt-4">
+                    <a class="btn btn-success" href="{{ url_for('pagina_principal') }}">
+                        <i class="fas fa-arrow-left me-2"></i> Volver al inicio
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

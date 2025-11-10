@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Términos y Privacidad - VitriSENA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/terminos_privacidad.css') }}">
+</head>
+<body>
+ <!-- Alerta roja de suspensión con animación -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div id="alerta-suspension">
+      {% for category, message in messages %}
+        {% if category == 'danger' %}
+          ⚠️ {{ message }}
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <style>
+      #alerta-suspension {
+        position: fixed;
+        top: 70px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #dc2626; /* rojo */
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        z-index: 9999;
+        font-weight: 600;
+        text-align: center;
+        max-width: 90%;
+        opacity: 0;
+        animation: fadeInOut 6s ease forwards;
+      }
+
+      @keyframes fadeInOut {
+        0% { opacity: 0; transform: translate(-50%, -10px); }
+        10%, 90% { opacity: 1; transform: translate(-50%, 0); }
+        100% { opacity: 0; transform: translate(-50%, -10px); }
+      }
+    </style>
+  {% endif %}
+{% endwith %}
+
+
+  <header>
+    <h1>VitriSENA</h1>
+    <p class="subtitulo">Términos y Condiciones / Política de Privacidad</p>
+  </header>
+
+  <main>
+    <section id="terminos">
+      <h2>Términos y Condiciones</h2>
+      <p>Bienvenido(a) a <strong>VitriSENA</strong>, la plataforma web de la Granja CBC donde los clientes pueden registrarse, iniciar sesión, comprar productos, consultar su historial y presentar PQR.</p>
+
+      <ul>
+        <li><strong>Registro:</strong> Para acceder a las funciones principales (compras, facturas y PQR) debes estar registrado e iniciar sesión.</li>
+        <li><strong>Uso correcto:</strong> Debes usar el sistema de forma responsable y sin alterar su funcionamiento.</li>
+        <li><strong>Compras:</strong> No se realizan pagos ni envíos en línea. Solo se genera una factura para pagar y recoger los productos en la Granja CBC.</li>
+        <li><strong>Datos personales:</strong> Debes ingresar información real y actualizada (nombre, correo, teléfono y dirección).</li>
+        <li><strong>Cambios:</strong> VitriSENA puede actualizar estos términos en cualquier momento y se publicarán aquí.</li>
+      </ul>
+    </section>
+
+    <section id="privacidad">
+      <h2>Política de Privacidad</h2>
+      <p>En <strong>VitriSENA</strong> cuidamos tu información y respetamos tu privacidad. Los datos se usan únicamente para el correcto funcionamiento de la plataforma.</p>
+
+      <ul>
+        <li><strong>Datos que solicitamos:</strong> Nombre, correo, teléfono y dirección.</li>
+        <li><strong>Uso de los datos:</strong> Para registrar tu cuenta, generar facturas y gestionar tus PQR.</li>
+        <li><strong>Seguridad:</strong> Tus datos no se comparten con terceros y se almacenan de forma segura.</li>
+        <li><strong>Tus derechos:</strong> Puedes consultar, corregir o eliminar tus datos cuando lo desees.</li>
+        <li><strong>Cookies:</strong> Usamos cookies básicas para mejorar la experiencia en el sitio.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <a href="{{ url_for('home') if origen == 'portada' else url_for('pagina_principal') }}" class="boton-volver">
+  ← Volver
+</a>
+
+
+      <p>&copy; 2025 VitriSENA - Granja CBC</p>
+  </footer>
+</body>
+</html>

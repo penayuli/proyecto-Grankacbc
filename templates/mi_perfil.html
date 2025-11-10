@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil</title>
+    <!-- El CSS ya maneja el diseño como modal gracias a la actualización anterior -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mi_perfil.css') }}">
+</head>
+<body>
+    <!-- 
+        .perfil-container actúa como el fondo oscuro (overlay) del modal. 
+        Modificamos el onclick para que redirija a la página principal.
+    -->
+    <div class="perfil-container" id="perfil-modal">
+        <div class="perfil-cuadro">
+            <!-- 
+                Botón de cierre del modal (simula la 'X'). 
+                Al hacer clic, redirigimos a la página principal de productos.
+            -->
+            <button class="modal-close-btn" onclick="window.location.href = '{{ url_for('pagina_principal') }}'">
+                &times;
+            </button>
+
+            <h2>Mi Perfil</h2>
+
+            <!-- Información del usuario -->
+            <p>
+                <strong>Nombre:</strong> 
+                <span>{{ usuario }}</span>
+            </p>
+            <p>
+                <strong>Correo:</strong> 
+                <span>{{ email }}</span>
+            </p>
+
+            <!-- Mensaje de agradecimiento (estilizado en el CSS como último párrafo) -->
+            <p>¡Gracias por utilizar nuestro aplicativo! Valoramos mucho tu preferencia.</p>
+
+            <!-- Botón para ver historial de compras -->
+            <button class="btn-cerrar" onclick="location.href='{{ url_for('historial_compras') }}'">
+                Ver Historial de Compras
+            </button>
+
+
+            <!-- Botón de cerrar sesión -->
+            <button class="btn-cerrar" onclick="location.href='{{ url_for('logout') }}'">
+                Cerrar Sesión
+            </button>
+        </div>
+    </div>
+</body>
+</html>
+

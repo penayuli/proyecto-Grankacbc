@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VitriSena | Productos del campo a tu mesa</title>
+<meta name="description" content="Descubre la calidad del campo — VitriSena" />
+<link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pagina_principal.css') }}" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script defer src="{{ url_for('static', filename='javascript/app.js') }}"></script>
+</head>
+<body>
+<header class="header" id="home">
+    <a href="{{ url_for('home') }}" class="logo">VitriSena</a>
+    <nav class="nav">
+        <a href="{{ url_for('mi_perfil') }}">Mi Perfil</a>
+        <a href="{{ url_for('pqrs') }}">PQRS</a>
+        <a href="{{ url_for('carrito') }}" class="cart-icon" aria-label="Ver carrito de compras">
+            🛒 Canasta <span id="cartCount" class="cart-count">0</span>
+        </a>
+    </nav>
+</header>
+
+<section class="hero" id="hero">
+    <h1>Descubre la <span class="highlight">calidad</span> del campo</h1>
+    <p>Una producción responsable y sostenible, fruto del aprendizaje y trabajo en la granja CBC del SENA.</p>
+    <button class="btn-primary" id="explorarOfertasBtn">Explorar Ofertas</button>
+</section>
+
+<!-- OFERTAS CON ENCABEZADO MEJORADO -->
+<section class="offers-section" id="offersSection" style="display:none;">
+  <div class="offers-content">
+    <!-- Encabezado del Modal -->
+    <div class="offers-header">
+      <h2>🎉 ¡Ofertas Especiales!</h2>
+      <p>Estas son las ofertas que tenemos para ti</p>
+      <button class="modal-close-btn" id="closeOffersBtn" aria-label="Cerrar ofertas">×</button>
+    </div>
+    
+    <!-- Cuerpo del Modal con Grid de Ofertas -->
+    <div class="offers-body">
+      <div class="offers-grid" id="offersGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTROS -->
+<section class="filters-section">
+    <div class="filters-container">
+        <button id="mostrarTodosBtn" class="btn-primary active-filter">Todos los Productos</button>
+
+        <select id="categorySelect" class="btn-primary">
+            <option value="">Filtrar por Categoría</option>
+            <option value="lacteos">lacteos</option>
+            <option value="avicolas">avicolas</option>
+            <option value="frutas">frutas</option>
+            <option value="verduras">verduras</option>
+            <option value="tuberculos">tuberculos</option>
+            <option value="carnes">carnes (Res y Cerdo)</option>
+        </select>
+    </div>
+</section>
+
+<!-- PRODUCTOS -->
+<section class="products-grid-section" id="products-section">
+    <h2>Productos</h2>
+    <div class="products-grid" id="productsGrid">
+      {% for p in producto %}
+      <div class="product-card" data-categoria="{{ p.categoria }}">
+        <img 
+          src="{{ url_for('static', filename='imagen/productos/' + p.imagen_url) if p.imagen_url else url_for('static', filename='images/default.jpg') }}" 
+          alt="{{ p.nombre }}">
+
+        <div class="product-info">
+          <h3>{{ p.nombre }}</h3>
+          <p>{{ p.descripcion }}</p>
+
+          {% if p.en_oferta == 1 %}
+            <p class="price">
+              <del>${{ p.precio }} / {{ p.unidad }}</del>
+              <strong>${{ p.precio_oferta }} / {{ p.unidad }}</strong>
+            </p>
+            <span class="offer-badge">¡Oferta!</span>
+          {% else %}
+            <p class="product-price">${{ p.precio }} / {{ p.unidad }}</p>
+          {% endif %}
+
+          <!-- INDICADOR DE STOCK CORREGIDO -->
+          <div class="stock-indicator">
+            {% if p.stock is defined and p.stock > 0 %}
+              <span class="stock-available">✅ Disponible</span>
+              <span class="stock-quantity">
+                Stock: {{ p.stock }} {{ p.unidad }}{% if p.stock > 1 %}s{% endif %}
+              </span>
+            {% else %}
+              <span class="stock-unavailable">❌ Agotado</span>
+              <span class="stock-quantity">
+                Stock: 0 {{ p.unidad }}s
+              </span>
+            {% endif %}
+          </div>
+
+          {% set estado = p['estado'] | string | trim | lower %}
+          {% if estado == 'no disponible' or (p.stock is defined and p.stock <= 0) %}
+            <button class="add-to-cart-btn disabled" disabled>
+              No Disponible
+            </button>
+          {% else %}
+            <button class="add-to-cart-btn"
+              data-id="{{ p.id }}"
+              data-nombre="{{ p.nombre }}"
+              data-precio="{{ p.precio_oferta if p.en_oferta == 1 else p.precio }}"
+              data-stock="{{ p.stock if p.stock is defined else 0 }}">
+              Añadir a Canasta
+            </button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+</section>
+
+<!-- Pie de página -->
+  <div class="footer">
+    <div class="footer-links">
+      <a href="{{ url_for('terminos_privacidad', origen='principal') }}" class="boton">Términos y Privacidad</a>
+    </div>
+    <div class="footer-contact">
+      <p>📧 VitriSena@gmail.com</p>
+      <p>📞 +57 301 234 5678</p>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 S.E.N.A S.A.S. Todos los derechos reservados.</p>
+    </div>
+  </div>
+
+</body>
+</html>
